@@ -39,6 +39,7 @@ body {
 
 .anchor {
   position: absolute;
+  color: #71717a;
   left: -1.5em;
   top: 50%;
   transform: translateY(-50%);
@@ -157,5 +158,57 @@ body {
   }
   50% {
     opacity: 0.6;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .anchor {
+    display: none;
+  }
+}
+
+/* Themed SweetAlert for the blue pill */
+.swal-blue-pill {
+  background: rgba(9, 9, 11, 0.85) center / cover no-repeat !important;
+  color: #fafafa !important;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 1rem !important;
+}
+.swal-blue-pill .swal2-html-container {
+  color: #d4d4d8 !important;
+}
+.swal-blue-pill-btn {
+  background: #fafafa !important;
+  color: #09090b !important;
+  font-weight: 600 !important;
+  border-radius: 0.5rem !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

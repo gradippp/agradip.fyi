@@ -8,7 +8,7 @@ export const PROJECTS: ProjectData[] = [
     openUrl: "https://agradip.fyi/",
     repoUrl: gh("agradip.fyi"),
     description: "This website, literally.",
-    tags: ["Next.js", "Vite", "Portfolio"],
+    tags: ["Next.js", "TailwindCSS", "Portfolio"],
   },
   {
     name: "SlashU",

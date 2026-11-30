@@ -1,51 +1,36 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
-import { marked } from "marked";
+import { marked, type Tokens } from "marked";
 import { CONFIG } from "@/data/config";
 import { TailSpin } from "react-loader-spinner";
+import BackHome from "@/components/BackHome";
 
 const renderer = new marked.Renderer();
 
-renderer.blockquote = (quote) => {
-  return `<blockquote class="border-l-4 border-gray-800 pl-4 italic text-gray-300 my-6">${quote.text}</blockquote>`;
+renderer.blockquote = function ({ tokens }: Tokens.Blockquote) {
+  return `<blockquote class="border-l-2 border-white/20 pl-4 italic text-zinc-300 my-6">${this.parser.parse(tokens)}</blockquote>`;
 };
 
-renderer.paragraph = (p) => {
-  return `<p class="mb-4 text-gray-400 leading-relaxed">${p.text}</p>`;
+renderer.paragraph = function ({ tokens }: Tokens.Paragraph) {
+  return `<p class="mb-4 text-zinc-400 leading-relaxed">${this.parser.parseInline(tokens)}</p>`;
 };
 
-renderer.hr = () => {
-  return `<hr class="my-8" />`;
-};
+renderer.hr = () => `<hr class="my-10 border-white/10" />`;
 
-renderer.heading = ({ tokens, depth }) => {
-  const text = tokens.map((token) => token.raw || token.raw || "").join("");
-  let size = "";
+renderer.heading = function ({ tokens, depth, text }: Tokens.Heading) {
+  const sizes: Record<number, string> = {
+    2: "text-2xl md:text-3xl font-bold text-white",
+    3: "text-xl md:text-2xl font-semibold text-zinc-100",
+  };
+  const size = sizes[depth] ?? "text-lg font-semibold text-zinc-100";
 
-  switch (depth) {
-    case 2:
-      size = "text-3xl md:text-4xl font-bold";
-      break;
-    case 3:
-      size = "text-2xl md:text-3xl font-semibold";
-      break;
-    default:
-      size = "text-xl font-semibold";
-      break;
-  }
+  const id = text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
 
-  let id = text
-    .replaceAll("-", "--")
-    .replaceAll(/[^A-Za-z0-9]/g, "-")
-    .replaceAll(" ", "-");
-  id = id.endsWith("-") ? id.slice(0, id.length - 1) : id;
-  id = id.toLowerCase();
-
-  return `<h${depth} class="${size} mt-8 mb-4 anchor-heading" id="${id}"><a href="#${id}" class="anchor"></a>${text}</h${depth}>`;
+  return `<h${depth} class="${size} mt-10 mb-4 tracking-tight anchor-heading scroll-mt-8" id="${id}"><a href="#${id}" class="anchor" aria-label="Link to this section"></a>${this.parser.parseInline(tokens)}</h${depth}>`;
 };
 
 marked.setOptions({ renderer });
@@ -53,56 +38,52 @@ marked.setOptions({ renderer });
 export default function RedPilled() {
   const [htmlContent, setHtmlContent] = useState("");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
-    setLoading(true);
     fetch("/redpilled.md")
-      .then((res) => res.text())
-      .then(async (markdown) => {
-        setHtmlContent(await marked(markdown, {}));
-        setLoading(false);
-      });
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.text();
+      })
+      .then(async (markdown) => setHtmlContent(await marked(markdown)))
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-between p-4 text-white relative">
-      <div className="relative z-10 max-w-4xl w-full text-center space-y-6 flex-grow">
-        <h1 className="text-3xl md:text-4xl font-bold text-blue-400">
-          The Pale Blue Dot
-        </h1>
+    <main className="min-h-screen flex flex-col items-center px-4 py-16 text-white">
+      <div className="max-w-3xl w-full space-y-8">
+        <header className="text-center">
+          <p className="font-mono text-xs tracking-widest text-zinc-500 uppercase">
+            You took the red pill
+          </p>
+          <h1 className="mt-3 text-4xl md:text-5xl font-extrabold tracking-tight">
+            The Pale Blue Dot
+          </h1>
+        </header>
 
-        <div className="aspect-video w-full rounded-lg overflow-hidden shadow-xl border border-gray-700">
-          <video
-            src={CONFIG.PALE_BLUE_DOT_MP4}
-            controls
-            className="w-full h-full"
-          />
+        <div className="aspect-video w-full rounded-2xl overflow-hidden shadow-2xl border border-white/10 bg-black">
+          <video src={CONFIG.PALE_BLUE_DOT_MP4} controls playsInline className="w-full h-full" />
         </div>
 
-        <hr className="my-4 border-gray-600" />
-
-        <div className="text-gray-400 text-base leading-relaxed text-left mt-4 px-2 md:px-6 space-y-4">
+        <article className="text-left text-base leading-relaxed rounded-2xl bg-[#111113]/80 backdrop-blur-sm border border-white/5 px-5 py-6 md:px-10 md:py-8">
           {loading ? (
             <div className="flex justify-center items-center h-60">
-              <TailSpin
-                height={40}
-                width={40}
-                color="#3B82F6"
-                ariaLabel="loading"
-              />
+              <TailSpin height={36} width={36} color="#a1a1aa" ariaLabel="loading" />
             </div>
+          ) : error ? (
+            <p className="text-zinc-500 text-center py-12">
+              Couldn&apos;t load the truth right now. Try again later.
+            </p>
           ) : (
             <div dangerouslySetInnerHTML={{ __html: htmlContent }} />
           )}
-        </div>
+        </article>
 
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 mt-6 text-blue-500 hover:text-blue-300 transition"
-        >
-          <FontAwesomeIcon icon={faArrowLeft} />
-          Back to Home
-        </Link>
+        <div className="text-center">
+          <BackHome />
+        </div>
       </div>
     </main>
   );

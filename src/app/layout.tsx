@@ -13,9 +13,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
+  metadataBase: new URL("https://agradip.fyi"),
   title: "Agradip's Portfolio",
   description:
-    "Don't cover a judge by its a book gang, there could be some cool things in here who knows.",
+    "Don't cover a judge by its book gang, there could be some cool things in here who knows.",
   keywords: ["Agradip", "Developer", "Portfolio", "Frontend", "Projects"],
   authors: [{ name: "Agradip", url: "https://agradip.fyi" }],
   openGraph: {
@@ -26,7 +27,7 @@ export const metadata = {
     siteName: "agradip.fyi",
     images: [
       {
-        url: `${process.env.NEXT_PUBLIC_SITE_URL}/og-image.png`,
+        url: "/og-image.png",
         alt: "Dogesh lmao",
       },
     ],
