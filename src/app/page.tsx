@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import SocialLink from "@/components/SocialLink";
 import { PROJECTS } from "@/data/projects";
 import { SOCIALS } from "@/data/socials";
@@ -30,13 +30,13 @@ export default function Home() {
   const [showPills, setShowPills] = useState(false);
   const [closing, setClosing] = useState(false);
 
-  const closePillPopup = () => {
+  const closePillPopup = useCallback(() => {
     setClosing(true);
     setTimeout(() => {
       setShowPills(false);
       setClosing(false);
     }, 300);
-  };
+  }, []);
 
   const handleRedPill = () => {
     window.location.href = CONFIG.RED_PILL_REDIRECT || "/redpilled";
@@ -50,30 +50,29 @@ export default function Home() {
       text: "You chose ignorance. You can always come back if you decide to uncover the truth.",
       icon: "info",
       confirmButtonText: "Continue",
-      confirmButtonColor: "#ffffff",
-      allowOutsideClick: false,
+      buttonsStyling: false,
+      customClass: {
+        popup: "swal-blue-pill",
+        confirmButton: "swal-blue-pill-btn px-5 py-2",
+      },
       didOpen: (popup) => {
-        popup.style.backgroundColor = "rgba(0, 0, 0, 0.8)";
-        popup.style.backgroundImage = `url("${CONFIG.PALE_BLUE_DOT_PNG}")`;
-        popup.style.backgroundSize = "cover";
-        popup.style.backgroundPosition = "center";
-        popup.style.color = "white";
-        popup.style.border = "1px solid rgba(255, 255, 255, 0.2)";
+        popup.style.backgroundImage = `linear-gradient(rgba(9,9,11,0.6), rgba(9,9,11,0.85)), url("${CONFIG.PALE_BLUE_DOT_PNG}")`;
       },
     });
   };
 
   return (
-    <main className="text-white min-h-screen p-4 flex items-center justify-center relative overflow-hidden">
+    <main className="text-white min-h-screen p-4 flex items-center justify-center relative">
       {showPills && (
         <PillPopup
           onRedPill={handleRedPill}
           onBluePill={handleBluePill}
+          onClose={closePillPopup}
           closing={closing}
         />
       )}
 
-      <div className="text-center max-w-4xl w-full py-12 px-6 sm:px-12 mt-12 mb-4">
+      <div className="text-center max-w-4xl w-full py-12 px-2 sm:px-12 mt-8 mb-4">
         <div
           className="mx-auto mt-4 w-32 h-32 cursor-pointer focus:outline-none rounded-full transition-transform duration-500 hover:scale-105 active:scale-95 group relative"
           onClick={handleImageClick}
@@ -81,7 +80,10 @@ export default function Home() {
           tabIndex={0}
           role="button"
           aria-label="Open secret pill popup"
+          title="Click me..."
         >
+          {/* Subtle pulse hinting the avatar is clickable */}
+          <span className="absolute inset-0 rounded-full ring-1 ring-white/20 animate-ping [animation-duration:3s] pointer-events-none" />
           {/* Outer Ring Glow */}
           <div className="absolute -inset-1 bg-accent/20 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
           

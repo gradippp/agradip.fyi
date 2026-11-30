@@ -25,12 +25,14 @@ export default function ProjectCard({
         group relative flex flex-col items-start text-left
         w-full h-full
         rounded-xl p-5
-        bg-[#111113]
+        bg-[#111113]/90 backdrop-blur-sm
         border border-white/5
         shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]
-        transition-all duration-200
+        transition-all duration-300
         hover:border-white/20
         hover:bg-[#161618]
+        hover:-translate-y-0.5
+        hover:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.8)]
         overflow-hidden
       "
     >
@@ -57,20 +59,14 @@ export default function ProjectCard({
           </div>
         )}
 
-        <h5 className="text-base font-semibold tracking-tight text-zinc-100 group-hover:text-white transition-colors">
+        <h3 className="text-base font-semibold tracking-tight text-zinc-100 group-hover:text-white transition-colors">
           {name}
-        </h5>
+        </h3>
       </div>
 
       {/* Description */}
       <p
         className="relative z-10 text-sm text-zinc-300 leading-relaxed mb-6 break-words flex-grow"
-        style={{
-          display: "-webkit-box",
-          WebkitLineClamp: 3,
-          WebkitBoxOrient: "vertical",
-          overflow: "hidden",
-        }}
       >
         {description}
       </p>

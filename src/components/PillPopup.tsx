@@ -3,6 +3,7 @@ import React, { useRef, useEffect, useState } from "react";
 interface PillPopupProps {
   onRedPill: () => void;
   onBluePill: () => void;
+  onClose: () => void;
   closing: boolean;
 }
 
@@ -12,18 +13,35 @@ const ORIGINAL_HEIGHT = 514;
 const PillPopup: React.FC<PillPopupProps> = ({
   onRedPill,
   onBluePill,
+  onClose,
   closing,
 }) => {
   const imageContainerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  // Escape to close, lock background scroll, focus the dialog
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    closeBtnRef.current?.focus();
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
   const [hoveredPill, setHoveredPill] = useState<"red" | "blue" | null>(null);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
 
   // Matrix Animation
   useEffect(() => {
-    const canvas = document.getElementById(
-      "matrix-canvas"
-    ) as HTMLCanvasElement;
+    const canvas = canvasRef.current;
     if (!canvas) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -111,28 +129,43 @@ const PillPopup: React.FC<PillPopupProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 bg-zinc-950/90 backdrop-blur-md flex flex-col lg:flex-row items-center justify-center z-50 p-4 gap-12 ${
+      role="dialog"
+      aria-modal="true"
+      aria-label="Choose a pill"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className={`fixed inset-0 bg-zinc-950/90 backdrop-blur-md flex flex-col lg:flex-row items-center lg:justify-center z-50 p-4 pt-16 lg:pt-4 gap-6 lg:gap-12 overflow-y-auto ${
         closing ? "fade-out" : "fade-in"
       }`}
     >
+      <button
+        ref={closeBtnRef}
+        onClick={onClose}
+        aria-label="Close"
+        className="fixed top-4 right-4 z-[60] w-10 h-10 flex items-center justify-center rounded-full bg-white/5 border border-white/10 text-zinc-300 text-xl leading-none hover:bg-white/10 hover:text-white transition-colors"
+      >
+        &times;
+      </button>
       {/* Left: Image + Message Box */}
       <div className="relative p-4 text-center w-full max-w-[650px]">
         <div
           ref={imageContainerRef}
-          className="relative w-full rounded-2xl overflow-hidden shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] border border-white/10"
+          className="relative isolate w-full rounded-2xl overflow-hidden bg-black shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)] border border-white/10"
           style={{ aspectRatio: `${ORIGINAL_WIDTH} / ${ORIGINAL_HEIGHT}` }}
         >
           {/* Matrix Canvas Background */}
           <canvas
-            id="matrix-canvas"
-            className="absolute top-0 left-0 w-full h-full z-0 blur-sm"
+            ref={canvasRef}
+            aria-hidden="true"
+            className="absolute top-0 left-0 w-full h-full z-0 blur-[1px] opacity-70"
           ></canvas>
 
           {/* Morpheus Image */}
           <img
             src="/morpheus.png"
             alt="Morpheus"
-            className="w-full h-full object-cover z-10 relative"
+            className="w-full h-full object-cover z-10 relative mix-blend-lighten"
           />
 
           {/* Interactive Buttons Overlay */}
